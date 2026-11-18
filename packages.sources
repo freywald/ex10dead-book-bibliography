@@ -1,28 +1,30 @@
 # name=ex10dead_common_library
-# type=url
+# _type=package
 https://github.com/freywald/ex10dead-common-library
 
 # name=sourcetree_datafile_format
-# type=url
+# _type=package
 https://github.com/freywald/sourcetree-datafile-format
 
 # name=weasy_print
 # tag=v70.0
+# _type=package
 https://github.com/Kozea/WeasyPrint
 
 # name=single_file_cli
 # tag=v2.11.2
+# _type=package
 https://github.com/gildas-lormeau/single-file-cli
 
-# type=apt
-python3
+# _type=requirement
+# apt=python3
 
-# type=apt
-python3-minimal
+# _type=requirement
+# apt=python3-minimal
 
-# type=apt
-yq
+# _type=requirement
+# apt=yq
 
-# type=apt
-jq
+# _type=requirement
+# apt=jq
 
