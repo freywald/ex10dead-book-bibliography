@@ -3,7 +3,7 @@
 function weasy_print_setup() {
 	__info "setting up weasy_print"
 
-	cd "$__weasy_print_library_path/"
+	cd "$__weasy_print_package_path/"
 
 	python3 -m "venv" "venv"
 	venv/bin/python -m pip install --upgrade "pip"

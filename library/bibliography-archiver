@@ -1,9 +1,9 @@
 #!/bin/bash
 
-source -- "$__sourcetree_datafile_format_library_path/library/sourcetree-datafile-format" || exit 1
-source -- "$__sourcetree_datafile_format_library_path/library/sourcetree-datafile-format.bibliography" || exit 1
+source -- "$__sourcetree_datafile_format_package_path/library/sourcetree-datafile-format" || exit 1
+source -- "$__sourcetree_datafile_format_package_path/library/sourcetree-datafile-format.bibliography" || exit 1
 source -- "Build/libraries/build-base" || exit 1
-source -- "$__ex10dead_book_bibliography_library_path/library/utilities/utilities" || exit 1
+source -- "$__ex10dead_book_bibliography_package_path/library/utilities/utilities" || exit 1
 
 # configuration start
 
@@ -1659,7 +1659,7 @@ bibliography_archive() {
 	declare -A expected_archive_stems=()
 
 	local default_configuration_file
-	default_configuration_file="$__ex10dead_book_bibliography_library_path/configuration/defaults.yaml"
+	default_configuration_file="$__ex10dead_book_bibliography_package_path/configuration/defaults.yaml"
 	if [[ ! -f "$default_configuration_file" ]]; then
 		__error "default configuration file not found: %s" "$default_configuration_file"
 		local_exit_failsafe

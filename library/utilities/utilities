@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source -- "./$__ex10dead_book_bibliography_library_path/library/utilities/load-configuration" || exit 1
+source -- "./$__ex10dead_book_bibliography_package_path/library/utilities/load-configuration" || exit 1
 
 # script start
 
@@ -46,7 +46,7 @@ load_from_file() {
 
 load_handler() {
 	local file="$1"
-	source -- "./$__ex10dead_book_bibliography_library_path/library/$file" || exit 1
+	source -- "./$__ex10dead_book_bibliography_package_path/library/$file" || exit 1
 }
 
 archive_relative() {
