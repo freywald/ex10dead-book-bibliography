@@ -49,7 +49,7 @@ handlers:
         enabled: false
         output_path: "web-archive/"
         leaf_folder: "singlefile"
-        wait_until: "networkIdle"
+        wait_until: "load"
         cookie_file: ""
     twitter-archive-export-write-conversation-reconstructed-html:
         enabled: false

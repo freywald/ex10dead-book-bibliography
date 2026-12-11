@@ -82,6 +82,7 @@ handler_webpage_archive_write_html_with_singlefile_download() {
 
 	if [[ -f "$output_directory" ]] && ! $force_update_existing; then
 		__verbose "Skipping singlefile %s, file exists" "$output_directory"
+		handler_was_skipped=true
 		return 0
 	fi
 
@@ -90,13 +91,17 @@ handler_webpage_archive_write_html_with_singlefile_download() {
 	handler_webpage_archive_write_html_with_singlefile_backup_file "$output_directory" || status="$(__abort_on_interrupt "$?")"
 	if (( status != 0 )); then
 		__warn "singlefile backup failed for %s" "$url"
+		handler_was_skipped=true
 		return "$status"
 	fi
 
-	"./$singlefile_package_path/single-file" --browser-cookies-file="$singlefile_cookie_file" --browser-wait-until="${singlefile_wait_until:-networkIdle}" --browser-wait-until-delay=2000 --browser-load-max-time=120000 --remove-hidden-elements=false --remove-unused-styles=false --remove-unused-fonts=false --remove-alternative-fonts=false --remove-alternative-medias=false --remove-alternative-images=false --group-duplicate-images=false --compress-HTML=false --compress-CSS=false --block-scripts=true --block-videos=false --block-audios=false --load-deferred-images=true "$url" "$output_directory" || status="$(__abort_on_interrupt "$?")"
+	"./$__single_file_cli_package_path/single-file" --browser-cookies-file="$singlefile_cookie_file" --browser-wait-until="$singlefile_wait_until" --browser-wait-until-delay=10000 --browser-load-max-time=120000 --remove-hidden-elements=false --remove-unused-styles=false --remove-unused-fonts=false --remove-alternative-fonts=false --remove-alternative-medias=false --remove-alternative-images=false --group-duplicate-images=false --compress-HTML=false --compress-CSS=false --block-scripts=true --block-videos=false --block-audios=false --load-deferred-images=true "$url" "$output_directory" || status="$(__abort_on_interrupt "$?")"
+
+	pkill -u "$USER" -f '/opt/brave.com/brave/brave.*--user-data-dir=/tmp/' 2>"/dev/null" ||:
 
 	if (( status != 0 )); then
 		handler_webpage_archive_write_html_with_singlefile_log_failure "$url" "$output_directory" "single-file exit $status"
+		handler_was_skipped=true
 		return "$status"
 	fi
 
