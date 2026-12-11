@@ -2,7 +2,6 @@
 
 # configuration start
 
-screenshot_cookie_file=""
 screenshot_page_script="$__ex10dead_book_bibliography_package_path/library/utilities/screenshot-handler-page.js"
 screenshot_maximum_height=16000
 screenshot_width="640"
@@ -229,7 +228,7 @@ handler_webpage_archive_write_screenshot_with_screenshot_scraper_download() {
 	local page_script_file="$work_directory/page.js"
 	local log_file="$work_directory/shot-scraper.log"
 
-	echo zz "$screenshot_cookie_file" "$auth_file"
+	__debug "%s" "screenshot_cookie_file=$screenshot_cookie_file auth_file=$auth_file"
 
 	if ! handler_webpage_archive_write_screenshot_with_screenshot_scraper_cookies_to_storage_state "$screenshot_cookie_file" "$auth_file"; then
 		handler_was_skipped=true
@@ -244,7 +243,10 @@ handler_webpage_archive_write_screenshot_with_screenshot_scraper_download() {
 		cat -- "$screenshot_page_script"
 	} >| "$page_script_file"
 
+	__debug "%s" "page_script_file=$page_script_file"
+
 	mkdir --parents -- "$(dirname -- "$output_directory")"
+
 	shot-scraper "$url" --output "$output_directory" --log-console --width "$screenshot_width" --scale-factor "$screenshot_browser_device_pixel_ratio" --format png --auth "$auth_file" --js-file "$page_script_file" --bypass-csp --reduced-motion --timeout 120000 --wait 10000 --wait-for "document.documentElement.getAttribute('data-screenshot-ready') === '1'" >| "$log_file" 2>&1 || status="$(__abort_on_interrupt "$?")"
 	cat -- "$log_file" >&2
 
