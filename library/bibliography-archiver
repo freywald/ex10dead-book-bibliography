@@ -2,6 +2,7 @@
 
 source -- "$__sourcetree_datafile_format_package_path/library/sourcetree-datafile-format" || exit 1
 source -- "$__sourcetree_datafile_format_package_path/library/sourcetree-datafile-format.bibliography" || exit 1
+source -- "Build/library-build-base" || exit 1
 source -- "$__ex10dead_book_bibliography_package_path/library/utilities/utilities" || exit 1
 
 # configuration start
@@ -744,6 +745,8 @@ manage_archive_for_url() {
 	local wget_text_status=0
 
 	if $archive_run_wget; then
+		local handler_was_skipped=false
+
 		handler_webpage_archive_write_webpage_with_wget_download "$url" "$target_directory_name/" "$url_identifier" "$url_kind" || wget_status=$?
 		if (( wget_status == 130 || wget_status == 143 )); then
 			exit "$wget_status"
@@ -753,19 +756,32 @@ manage_archive_for_url() {
 			__failure "method failed for %s" "$url"
 			return 0
 		fi
-		__success "method finished"
+		! $handler_was_skipped && __success "method finished"
 	fi
 	if $archive_run_singlefile; then
+		local handler_was_skipped=false
+
+		local singlefile_existed=false
+		if [[ -f "$singlefile_path" ]] && ! $force_update_existing; then
+			singlefile_existed=true
+		fi
+
 		handler_webpage_archive_write_html_with_singlefile_download "$url" "$singlefile_path" || singlefile_status=$?
 		if (( singlefile_status == 130 || singlefile_status == 143 )); then
 			exit "$singlefile_status"
+		fi
+		if (( singlefile_status == 0 )) && ! $singlefile_existed; then
+			local singlefile_pause
+			singlefile_pause="$((5 + RANDOM % 10))" ||__expression_may_fail
+			__info "waiting %s seconds before the next singlefile snapshot" "$singlefile_pause"
+			sleep "$singlefile_pause"
 		fi
 		if (( singlefile_status != 0 )); then
 			__warn "archive incomplete after singlefile status %s" "$singlefile_status"
 			__failure "method failed for %s" "$url"
 			return 0
 		fi
-		__success "method finished"
+		! $handler_was_skipped && __success "method finished"
 	fi
 	if $archive_run_gallerydl; then
 		local handler_was_skipped=false
@@ -784,6 +800,8 @@ manage_archive_for_url() {
 
 	fi
 	if $archive_run_wget_text; then
+		local handler_was_skipped=false
+
 		local wget_text_domain="${url#*://}"
 		wget_text_domain="${wget_text_domain%%/*}"
 		local wget_text_out
@@ -801,10 +819,12 @@ manage_archive_for_url() {
 			__failure "method failed for %s" "$url"
 			return 0
 		fi
-		__success "method finished"
+
+		! $handler_was_skipped && __success "method finished"
 	fi
 	if $archive_run_make_screenshot; then
 		local handler_was_skipped=false
+
 		local screenshot_existed=false
 		if [[ -f "$screenshot_path" ]] && ! $force_update_existing; then
 			screenshot_existed=true
@@ -816,7 +836,7 @@ manage_archive_for_url() {
 		fi
 		if (( screenshot_status == 0 )) && ! $screenshot_existed; then
 			local screenshot_pause
-			screenshot_pause=$((5 + RANDOM % 10)) ||__expression_may_fail
+			screenshot_pause="$((5 + RANDOM % 10))" ||__expression_may_fail
 			__info "waiting %s seconds before the next screenshot" "$screenshot_pause"
 			sleep "$screenshot_pause"
 		fi
@@ -825,6 +845,7 @@ manage_archive_for_url() {
 			__failure "method failed for %s" "$url"
 			return 0
 		fi
+
 		! $handler_was_skipped && __success "method finished"
 	fi
 
